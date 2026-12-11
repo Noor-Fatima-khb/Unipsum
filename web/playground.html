@@ -146,7 +146,7 @@
     <label>Locale <select id="locale"></select></label>
 
     <div class="only two" data-only="people"><label>Count <input id="count" type="number" min="1" max="60" value="6"></label><label>Sex <select id="sex"><option value="">Any</option><option value="f">Female</option><option value="m">Male</option></select></label></div>
-    <div class="only" data-only="menu"><label>Cuisine <select id="cuisine"><option value="">What locals eat</option></select></label></div>
+    <div class="only" data-only="menu"><label>Cuisine <select id="cuisine"><option value="">Local cuisine</option></select></label></div>
     <div class="only two" data-only="flights"><label>From <select id="from"><option value="">Home airport</option></select></label><label>To <select id="to"><option value="">Anywhere</option></select></label></div>
     <div class="only two" data-only="flights"><label>Trips <input id="trips" type="number" min="1" max="20" value="3"></label><label>Cabin <select id="cabin"><option value="">Any</option><option>Economy</option><option>Premium Economy</option><option>Business</option><option>First</option></select></label></div>
     <div class="only" data-only="labs"><label>Clinical profile <select id="profile"><option value="">Mixed population</option></select></label></div>
@@ -301,6 +301,9 @@
   document.querySelectorAll('.views button').forEach((b) => b.onclick = () => {
     state.view = b.dataset.v; document.querySelectorAll('.views button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); render();
   });
+  // A new country resets the country-specific picks (cuisine, airports), so
+  // every tab follows the selected locale instead of keeping old choices.
+  $('locale').addEventListener('change', () => { $('cuisine').value = ''; $('from').value = ''; $('to').value = ''; }, true);
   document.querySelectorAll('aside select, aside input').forEach((el) => el.addEventListener('change', render));
   $('seed').addEventListener('input', render);
   $('shuffle').onclick = () => { $('seed').value = Math.random().toString(36).slice(2, 8); render(); };

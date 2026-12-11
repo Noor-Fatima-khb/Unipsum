@@ -1254,7 +1254,7 @@ function money(usd, loc, opts) {
 var TAG_LABEL = { v: "Vegetarian", vg: "Vegan", gf: "Gluten-free", s: "Spicy" };
 function menu(r, opts = {}) {
   const loc = getLocale(opts.locale || "en-US");
-  const code = opts.cuisine || r.pick(loc.cuisines);
+  const code = opts.cuisine || loc.cuisines[0];
   const c = CUISINES[code];
   if (!c) throw new Error(`Unknown cuisine "${code}". Try one of: ${CUISINE_CODES.join(", ")}`);
   const region = r.pick(loc.regions);

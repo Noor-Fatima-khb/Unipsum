@@ -10,7 +10,8 @@ const TAG_LABEL = { v: 'Vegetarian', vg: 'Vegan', gf: 'Gluten-free', s: 'Spicy' 
  */
 export function menu(r, opts = {}) {
   const loc = getLocale(opts.locale || 'en-US');
-  const code = opts.cuisine || r.pick(loc.cuisines);
+  // default: the locale's own cuisine, so a Tokyo menu is Japanese and a Lahore menu is Pakistani
+  const code = opts.cuisine || loc.cuisines[0];
   const c = CUISINES[code];
   if (!c) throw new Error(`Unknown cuisine "${code}". Try one of: ${CUISINE_CODES.join(', ')}`);
   const region = r.pick(loc.regions);
