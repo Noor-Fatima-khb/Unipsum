@@ -2,6 +2,9 @@
 
 **Realistic, culturally accurate mock data for designers and developers, so you can stop using Lorem Ipsum and John Doe.**
 
+> [!IMPORTANT]
+> **Everything Unipsum produces is fake.** Every name, phone number, email, address, restaurant, flight booking and lab result is randomly generated. It is built to *look* realistic so designs can be tested against believable content. It does **not** describe real people, businesses, flights or patients, and it must not be presented as real data. Every API/library response carries `"synthetic": true` and a `notice` field, the playground labels every card *Sample · Fictional*, and the API sends an `X-Data-Notice` header.
+
 Placeholder data hides design problems. “John Doe, 123 Main St” never overflows a card. *“Miguel Ángel Hernández García”* does. Neither does a right-to-left Arabic address, a ¥1,280 price with no decimals, a ₹1,66,120 fare in lakh grouping, or a lab value flagged **LL**. Unipsum generates that kind of data for four domains and fifteen locales. You can use it as a **web playground**, a **REST API**, a **JS library**, or a **Figma plugin**.
 
 ![People in Egypt: Arabic script, three-part names, Eastern Arabic numerals in the native address](docs/img/people-eg.png)

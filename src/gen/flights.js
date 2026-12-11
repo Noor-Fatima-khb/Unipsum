@@ -87,29 +87,49 @@ function planRoute(r, from, to) {
   const sameCountry = AIRPORTS[from][1] === AIRPORTS[to][1];
   const direct = AIRLINES.filter((a) => {
     if (maxRange(a) < d * 1.02) return false;
-    if (a[3].includes(from)) return sameCountry || d < 3000 || GATEWAYS.has(to);
-    if (a[3].includes(to)) return sameCountry || d < 3000 || GATEWAYS.has(from);
-    return false;
+    const far = a[3].includes(from) ? to : a[3].includes(to) ? from : null;
+    if (!far) return false;
+    if (sameCountry || d < 3000) return true;
+    if (d > 7000) {
+      // long-haul nonstops only go to the world's biggest hubs, and smaller
+      // flag carriers only to a handful of them
+      return SMALL_NETWORK.has(a[0]) ? FLAG_CARRIER_LONGHAUL.has(far) : TOP_HUBS.has(far);
+    }
+    return GATEWAYS.has(far);
   });
   if (direct.length && r.bool(d > 9000 ? 0.6 : 0.9)) return { airline: r.pick(direct), stops: [] };
   // connect over a hub, keeping the detour sensible
-  const options = [];
-  for (const a of AIRLINES) {
-    for (const hub of a[3]) {
-      if (hub === from || hub === to) continue;
-      const l1 = distanceKm(from, hub), l2 = distanceKm(hub, to);
-      if (l1 < 600 || l2 < 600) continue; // no pointless positioning hops
-      if (l1 > maxRange(a) || l2 > maxRange(a)) continue;
-      const detour = (l1 + l2) / d;
-      if (detour < 1.3) options.push({ airline: a, stops: [hub], detour });
+  const connections = (strict) => {
+    const out = [];
+    for (const a of AIRLINES) {
+      for (const hub of a[3]) {
+        if (hub === from || hub === to) continue;
+        const l1 = distanceKm(from, hub), l2 = distanceKm(hub, to);
+        if (l1 < 600 || l2 < 600) continue; // no pointless positioning hops
+        if (l1 > maxRange(a) || l2 > maxRange(a)) continue;
+        // each leg must itself be believable: long legs only touch big gateways
+        const legOk = (end, km) => km < 6500 || GATEWAYS.has(end) || AIRPORTS[end][1] === AIRPORTS[hub][1];
+        if (strict && (!legOk(from, l1) || !legOk(to, l2))) continue;
+        const detour = (l1 + l2) / d;
+        if (detour < 1.8) out.push({ airline: a, stops: [hub], detour });
+      }
     }
-  }
-  options.sort((x, y) => x.detour - y.detour);
-  if (options.length) return r.pick(options.slice(0, 6));
+    return out.sort((x, y) => x.detour - y.detour);
+  };
+  const strict = connections(true);
+  const good = strict.filter((o) => o.detour < 1.3);
+  if (good.length) return r.pick(good.slice(0, 6));
   if (direct.length) return { airline: r.pick(direct), stops: [] };
-  return { airline: r.pick(AIRLINES.filter((a) => maxRange(a) > 12000)), stops: [] };
+  const any = strict.length ? strict : connections(false);
+  if (any.length) return any[0];
+  // very short or unusual pairs: a regional carrier of either country flies it
+  const local = AIRLINES.filter((a) => (a[2] === AIRPORTS[from][1] || a[2] === AIRPORTS[to][1]) && maxRange(a) >= d);
+  return { airline: r.pick(local.length ? local : AIRLINES.filter((a) => maxRange(a) >= d)), stops: [] };
 }
 
+const TOP_HUBS = new Set(['JFK', 'EWR', 'LAX', 'SFO', 'ORD', 'ATL', 'YYZ', 'LHR', 'CDG', 'FRA', 'AMS', 'IST', 'DXB', 'DOH', 'AUH', 'SIN', 'HKG', 'NRT', 'HND', 'ICN', 'PEK', 'PVG', 'SYD']);
+const SMALL_NETWORK = new Set(['PK', 'MS', 'KQ', 'AM', 'LA', 'TG', 'AI', '6E', 'AZ', 'IB', 'ET', 'NZ', 'B6', 'VS']);
+const FLAG_CARRIER_LONGHAUL = new Set(['LHR', 'JFK', 'YYZ', 'CDG', 'FRA', 'PEK', 'IST', 'DXB', 'MAD', 'LAX', 'SFO', 'NRT', 'HND', 'SYD']);
 const GATEWAYS = new Set(['JFK', 'EWR', 'LAX', 'SFO', 'ORD', 'ATL', 'MIA', 'YYZ', 'LHR', 'CDG', 'FRA', 'AMS', 'MAD', 'IST', 'DXB', 'DOH', 'AUH', 'SIN', 'HKG', 'NRT', 'HND', 'ICN', 'PEK', 'PVG', 'SYD', 'GRU', 'MEX', 'JNB', 'ADD', 'DEL', 'BOM', 'BKK']);
 const LOCATOR = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 

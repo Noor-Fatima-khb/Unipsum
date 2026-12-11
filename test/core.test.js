@@ -150,3 +150,11 @@ test('helpful errors for bad input', () => {
   assert.throws(() => generate('people', { locale: 'xx-XX' }), /Unknown locale/);
   assert.throws(() => generate('menu', { cuisine: 'martian' }), /Unknown cuisine/);
 });
+
+test('every result is clearly marked as synthetic', () => {
+  for (const d of ['people', 'menu', 'flights', 'labs']) {
+    const r = generate(d, { seed: 'n' });
+    assert.equal(r.synthetic, true);
+    assert.match(r.notice, /SYNTHETIC SAMPLE DATA/);
+  }
+});

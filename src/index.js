@@ -7,6 +7,8 @@ import { menu, menuRows } from './gen/menu.js';
 import { itinerary, flightRows } from './gen/flights.js';
 import { labReport, labRows, PANELS, PROFILES } from './gen/labs.js';
 
+export const NOTICE = 'SYNTHETIC SAMPLE DATA — every person, phone number, address, restaurant, booking and lab result here is randomly generated and fictional. It is designed to look realistic for mockups and testing; it does not describe real people, places, flights or patients.';
+
 export const DOMAINS = {
   people: {
     label: 'People & contacts',
@@ -47,7 +49,7 @@ export function generate(domain, opts = {}) {
   const seed = opts.seed ?? Math.random().toString(36).slice(2, 10);
   const root = createRng(`${seed}|${domain}|${locale}`);
   const items = Array.from({ length: count }, (_, i) => d.one(root.fork(String(i)), { ...opts, locale }));
-  return { domain, locale, seed: String(seed), count, items };
+  return { notice: NOTICE, synthetic: true, domain, locale, seed: String(seed), count, items };
 }
 
 export function rows(result) {

@@ -33,6 +33,7 @@ function send(res, status, body, type = 'application/json; charset=utf-8', extra
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Cache-Control': 'no-store',
+    'X-Data-Notice': 'synthetic; all records are randomly generated and fictional',
     ...extra
   });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body, null, 2));
@@ -69,7 +70,7 @@ export function handle(req, res) {
     const result = generate(domain, opts);
     const format = q.format || 'json';
     if (format === 'csv') {
-      return send(res, 200, toCSV(rows(result)), 'text/csv; charset=utf-8', { 'Content-Disposition': `inline; filename="${domain}-${result.locale}-${result.seed}.csv"` });
+      return send(res, 200, toCSV(rows(result)), 'text/csv; charset=utf-8', { 'Content-Disposition': `inline; filename="SAMPLE-${domain}-${result.locale}-${result.seed}.csv"` });
     }
     if (format === 'rows') return send(res, 200, { ...result, items: undefined, rows: rows(result) });
     return send(res, 200, result);
