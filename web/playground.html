@@ -100,7 +100,6 @@
   .report .hd { padding: 18px 22px; display: grid; grid-template-columns: 1fr auto; gap: 10px; border-bottom: 1px solid var(--line); }
   .report .hd h3 { margin: 0; font-size: 16px; }
   .report .hd .meta { color: var(--muted); font-size: 12.5px; }
-  .report .disc { background: #fff7ed; color: #9a3412; font-size: 12px; padding: 8px 22px; font-weight: 600; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 10px 22px; background: var(--soft); }
   td { padding: 9px 22px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
@@ -115,12 +114,6 @@
 
   .fiction { display: flex; gap: 10px; align-items: center; background: #fffbeb; border-bottom: 1px solid #fde68a; color: #78350f; padding: 9px 28px; font-size: 13px; }
   .fiction b { white-space: nowrap; flex: none; background: #78350f; color: #fffbeb; font-size: 10.5px; letter-spacing: .08em; padding: 2px 7px; border-radius: 4px; }
-  .sample { position: relative; }
-  .sample::after { content: 'SAMPLE · FICTIONAL'; position: absolute; top: 10px; right: 12px; font: 700 9.5px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .1em; color: #a16207; background: #fef9c3; padding: 3px 6px; border-radius: 4px; pointer-events: none; }
-  .menu.sample::after, .report.sample::after { top: 14px; right: 16px; }
-  .pass.sample::after { top: 10px; right: 12px; }
-  .pass.sample .stub { padding-top: 34px; }
-  .person.sample h3 { padding-right: 96px; }
   .api code { font: 13px var(--mono); background: var(--soft); padding: 2px 6px; border-radius: 6px; }
   .api .card { margin-bottom: 14px; }
   @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } .pass { grid-template-columns: 1fr; } .pass .stub { border-left: 0; border-top: 2px dashed var(--line); } .menu { padding: 24px 20px; } }
@@ -209,7 +202,7 @@
   // ---------- renderers ----------
   const R = {
     people: (res) => `<div class="grid">${res.items.map((p) => `
-      <article class="card person sample">
+      <article class="card person">
         <div class="avatar" style="background:${p.avatarColor}">${esc(p.initials)}</div>
         <div><h3 dir="auto">${esc(p.fullName)}</h3>${p.latinName !== p.fullName ? `<div class="latin">${esc(p.latinName)}</div>` : `<div class="latin">${esc('@' + p.username)}</div>`}</div>
         <div class="kv">
@@ -222,7 +215,7 @@
       </article>`).join('')}</div>`,
 
     menu: (res) => res.items.map((m) => `
-      <article class="menu sample">
+      <article class="menu">
         <header><h2>${esc(m.restaurant)}</h2><p>${esc(m.cuisineLabel)} · ${esc(m.city)} · ★ ${m.rating} (${m.reviewCount.toLocaleString()}) · ${esc(m.hours)}</p><p dir="auto">${esc(m.address.native || m.address.formatted)} · <span dir="ltr">${esc(m.phone)}</span></p></header>
         ${m.sections.map((s) => `<h4>${esc(s.name)}</h4>${s.items.map((i) => `
           <div class="dish"><div><b>${esc(i.name)}</b>${i.nativeName ? `<span class="native">${esc(i.nativeName)}</span>` : ''}${i.tags.filter((t) => t !== 's').map((t) => `<span class="tag" title="${esc(i.dietary[i.tags.indexOf(t)])}">${t.toUpperCase()}</span>`).join('')}${i.tags.includes('s') ? '<span class="tag s" title="Spicy">🌶</span>' : ''}${i.popular ? '<span class="tag pop">Popular</span>' : ''}</div>
@@ -233,7 +226,7 @@
     flights: (res) => res.items.map((it) => {
       const a = it.segments[0], b = it.segments[it.segments.length - 1];
       const days = Math.round((Date.parse(b.arrival.date) - Date.parse(a.departure.date)) / 864e5);
-      return `<article class="pass sample">
+      return `<article class="pass">
         <div class="main">
           <div class="top-row"><span>${esc(a.airline)} · ${esc(it.segments.map((s) => s.flightNumber).join(' / '))}</span><span class="status ${/Delay/.test(it.status) ? 'delay' : ''}">${esc(it.status)}</span></div>
           <div class="route">
@@ -253,10 +246,9 @@
     }).join(''),
 
     labs: (res) => res.items.map((r) => `
-      <article class="report sample">
+      <article class="report">
         <div class="hd"><div><h3 dir="auto">${esc(r.patient.name)}</h3><div class="meta">${r.patient.sex} · ${r.patient.age} y · DOB ${r.patient.dob} · ${esc(r.mrn)}</div></div>
         <div class="meta" style="text-align:right">Accession ${esc(r.accession)}<br>Collected ${r.collectedAt.slice(0, 16).replace('T', ' ')} UTC<br>${esc(r.orderingPhysician)} · ${r.unitSystem} units</div></div>
-        <div class="disc">${esc(r.disclaimer)}</div>
         <table><thead><tr><th>Test</th><th>Result</th><th>Flag</th><th>Units</th><th>Reference</th></tr></thead><tbody>
         ${r.panels.map((p) => `<tr class="panel-name"><td colspan="5">${esc(p.name)} <span style="font-weight:500;color:var(--muted)">· ${esc(p.specimen)}</span></td></tr>${p.results.map((x) => `
           <tr class="f${x.flag}"><td>${esc(x.test)}</td><td class="val">${esc(x.display)}</td><td>${x.flag ? `<span class="flag">${x.flag}</span>` : ''}</td><td>${esc(x.unit)}</td><td>${esc(x.reference)}</td></tr>`).join('')}`).join('')}
