@@ -1,0 +1,34 @@
+{
+  "name": "unipsum",
+  "version": "1.0.0",
+  "description": "Realistic, culturally accurate, domain-specific mock data for designers and developers. API + web playground + Figma plugin.",
+  "type": "module",
+  "main": "src/index.js",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./browser": "./dist/unipsum.js"
+  },
+  "files": [
+    "src",
+    "dist",
+    "server"
+  ],
+  "keywords": [
+    "mock-data",
+    "fake-data",
+    "lorem-ipsum",
+    "figma-plugin",
+    "i18n",
+    "design-tools",
+    "test-data"
+  ]
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: var(--figma-color-bg, #fff); --fg: var(--figma-color-text, #111); --muted: var(--figma-color-text-secondary, #6b6b6b); --line: var(--figma-color-border, #e6e6e6); --accent: var(--figma-color-bg-brand, #0d99ff); --soft: var(--figma-color-bg-secondary, #f5f5f5); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 12px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; color: var(--fg); background: var(--bg); }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 14px; letter-spacing: -.01em; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  main { padding: 12px 16px 16px; display: grid; gap: 10px; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--soft); padding: 3px; border-radius: 8px; }
+  .tabs button { all: unset; text-align: center; padding: 6px 0; border-radius: 6px; cursor: pointer; font-weight: 500; }
+  .tabs button[aria-selected=true] { background: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+  label { display: grid; gap: 4px; color: var(--muted); font-weight: 500; }
+  select, input { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seed { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
+  .ghost { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  .status { padding: 10px 12px; border-radius: 8px; background: var(--soft); }
+  .status b { font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .chip.on { border-color: var(--accent); color: var(--accent); }
+  .preview { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; max-height: 130px; overflow: auto; font-size: 11.5px; }
+  .preview div { display: grid; grid-template-columns: 100px 1fr; gap: 8px; padding: 2px 0; }
+  .preview span:first-child { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  .cta { all: unset; text-align: center; background: var(--accent); color: #fff; font-weight: 600; padding: 10px; border-radius: 8px; cursor: pointer; }
+  .hint { color: var(--muted); font-size: 11px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Unipsum</h1>
+  <p>Realistic, culturally accurate data instead of Lorem Ipsum.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-d="people" aria-selected="true">People</button>
+    <button role="tab" data-d="menu" aria-selected="false">Menu</button>
+    <button role="tab" data-d="flights" aria-selected="false">Flights</button>
+    <button role="tab" data-d="labs" aria-selected="false">Labs</button>
+  </div>
+
+  <label>Locale <select id="locale"></select></label>
+  <div class="row only menu hidden"><label>Cuisine <select id="cuisine"><option value="">Local favourite</option></select></label><label>Items / section <input id="per" type="number" min="0" max="8" value="0" title="0 = all"></label></div>
+  <div class="row only flights hidden"><label>From <select id="from"><option value="">Home airport</option></select></label><label>To <select id="to"><option value="">Anywhere</option></select></label></div>
+  <div class="row only labs hidden"><label>Profile <select id="profile"><option value="">Mixed</option></select></label><label>Panel <select id="panel"></select></label></div>
+  <div class="seed"><label>Seed <input id="seed"></label><button class="ghost" id="shuffle" title="New seed">Shuffle</button></div>
+
+  <div class="status" id="status">Select cards or text layers on the canvas.</div>
+  <label id="fieldWrap" class="hidden">Field for plain text layers <select id="field"></select></label>
+
+  <div>
+    <div class="hint" style="margin-bottom:6px">Name text layers with these to fill them — click to copy:</div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="preview" id="preview"></div>
+  <button class="cta" id="fill">Fill selection</button>
+  <div class="hint">Data is generated locally. People use example.com emails and fictional phone ranges where they exist (US 555-01xx, UK Ofcom drama numbers). Lab data is synthetic.</div>
+</main>
+
+<!-- @UNIPSUM -->
+<script>
+  const U = Unipsum;
+  const M = U.meta();
+  const $ = (id) => document.getElementById(id);
+  let domain = 'people';
+  let selection = { kind: 'empty', count: 0, fields: [] };
+  let lastRows = [];
+
+  const opt = (el, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; el.appendChild(o); };
+  M.locales.forEach((l) => opt($('locale'), l.code, `${l.country} · ${l.code}`));
+  $('locale').value = 'en-PK';
+  M.cuisines.forEach((c) => opt($('cuisine'), c.code, c.label));
+  M.airports.forEach((a) => { opt($('from'), a, a); opt($('to'), a, a); });
+  M.labProfiles.forEach((p) => opt($('profile'), p, p));
+  M.labPanels.forEach((p) => opt($('panel'), p, p.toUpperCase()));
+  $('seed').value = Math.random().toString(36).slice(2, 8);
+
+  function options() {
+    const o = { locale: $('locale').value, seed: $('seed').value };
+    const n = Math.max(1, selection.count || 6);
+    if (domain === 'people' || domain === 'flights') o.count = n;
+    if (domain === 'menu') { if ($('cuisine').value) o.cuisine = $('cuisine').value; if (+$('per').value) o.itemsPerSection = +$('per').value; }
+    if (domain === 'flights') { if ($('from').value) o.from = $('from').value; if ($('to').value) o.to = $('to').value; }
+    if (domain === 'labs') { if ($('profile').value) o.profile = $('profile').value; o.panels = [$('panel').value]; }
+    return o;
+  }
+
+  function regenerate() {
+    try { lastRows = U.rows(U.generate(domain, options())); }
+    catch (e) { lastRows = []; $('preview').textContent = e.message; return; }
+    const keys = Object.keys(lastRows[0] || {});
+    $('chips').innerHTML = '';
+    keys.forEach((k) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (selection.fields.includes(k) ? ' on' : '');
+      b.textContent = '#' + k;
+      b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText('#' + k).catch(() => {}); b.textContent = 'copied'; setTimeout(() => (b.textContent = '#' + k), 700); };
+      $('chips').appendChild(b);
+    });
+    const cur = $('field').value;
+    $('field').innerHTML = '';
+    keys.forEach((k) => opt($('field'), k, k));
+    if (keys.includes(cur)) $('field').value = cur;
+    const r = lastRows[0] || {};
+    $('preview').innerHTML = keys.slice(0, 12).map((k) => `<div><span>${k}</span><span></span></div>`).join('');
+    Array.from($('preview').children).forEach((d, i) => { d.lastChild.textContent = r[keys[i]]; });
+  }
+
+  function renderStatus() {
+    const s = selection;
+    $('fieldWrap').classList.toggle('hidden', s.kind !== 'text');
+    $('status').innerHTML = s.kind === 'empty' ? 'Select cards (with <b>#field</b> text layers) or plain text layers.'
+      : s.kind === 'text' ? `<b>${s.count}</b> text layer${s.count > 1 ? 's' : ''} selected — each gets one value of the field below.`
+      : `<b>${s.count}</b> card${s.count > 1 ? 's' : ''} selected` + (s.fields.length ? ` · fields: ${s.fields.map((f) => '#' + f).join(', ')}` : ' · no #field layers found inside');
+  }
+
+  document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
+    domain = b.dataset.d;
+    document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    document.querySelectorAll('.only').forEach((el) => el.classList.toggle('hidden', !el.classList.contains(domain)));
+    regenerate();
+  });
+  ['locale', 'cuisine', 'per', 'from', 'to', 'profile', 'panel', 'seed'].forEach((id) => $(id).addEventListener('change', regenerate));
+  $('shuffle').onclick = () => { $('seed').value = Math.random().toString(36).slice(2, 8); regenerate(); };
+  $('fill').onclick = () => { regenerate(); parent.postMessage({ pluginMessage: { type: 'fill', rows: lastRows, field: $('field').value } }, '*'); };
+
+  onmessage = (e) => {
+    const m = e.data.pluginMessage;
+    if (!m) return;
+    if (m.type === 'selection') { selection = m; renderStatus(); regenerate(); }
+  };
+  renderStatus();
+  regenerate();
+</script>
+</body>
+</html>
