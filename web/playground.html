@@ -269,9 +269,14 @@
         <div class="card"><b>As a library</b><pre>import { generate, rows } from 'unipsum';\n\nconst res = generate('${state.domain}', ${esc(JSON.stringify(opts()))});\nconsole.table(rows(res));</pre></div></div>`;
     }
     document.querySelectorAll('.only').forEach((el) => el.classList.toggle('hidden', el.dataset.only !== state.domain));
-    const url = new URL(location.href);
-    url.searchParams.set('domain', state.domain); url.searchParams.set('locale', $('locale').value); url.searchParams.set('seed', $('seed').value);
-    history.replaceState(null, '', url);
+    // Keep settings in the URL when we can. Sandboxed previews (about:srcdoc iframes) forbid it, so fail quietly.
+    try {
+      if (/^https?:|^file:/.test(location.protocol)) {
+        const url = new URL(location.href);
+        url.searchParams.set('domain', state.domain); url.searchParams.set('locale', $('locale').value); url.searchParams.set('seed', $('seed').value);
+        history.replaceState(null, '', url);
+      }
+    } catch (_) { /* preview sandbox — ignore */ }
   }
 
   function payload() {
