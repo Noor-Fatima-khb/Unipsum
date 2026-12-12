@@ -2,6 +2,8 @@
 
 **Realistic, culturally accurate mock data for designers and developers, so you can stop using Lorem Ipsum and John Doe.**
 
+**[Try the live playground →](https://noor-fatima-khb.github.io/Unipsum/)**
+
 > [!IMPORTANT]
 > **Everything Unipsum produces is fake.** Every name, phone number, email, address, restaurant, flight booking and lab result is randomly generated. It is built to *look* realistic so designs can be tested against believable content. It does **not** describe real people, businesses, flights or patients, and it must not be presented as real data. Every API/library response carries `"synthetic": true` and a `notice` field, the playground shows a "Not real" banner, and the API sends an `X-Data-Notice` header.
 
@@ -40,7 +42,7 @@ Placeholder data hides design problems. “John Doe, 123 Main St” never overfl
 
 ## 1. Playground
 
-Open **`docs/index.html`** (a single self-contained file that works offline). Or enable GitHub Pages on `/docs` to get a live link. Pick a dataset and locale, switch between **Preview / JSON / CSV / API**, and copy or download the data. The URL keeps your settings, so you can share a link to an exact dataset.
+Live at **[noor-fatima-khb.github.io/Unipsum](https://noor-fatima-khb.github.io/Unipsum/)**, or open **`docs/index.html`** locally (a single self-contained file that works offline). Pick a dataset and locale, switch between **Preview / JSON / CSV / API**, and copy or download the data. The URL keeps your settings, so you can share a link to an exact dataset.
 
 ## 2. API
 
